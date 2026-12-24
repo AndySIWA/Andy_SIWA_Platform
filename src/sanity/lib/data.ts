@@ -28,53 +28,17 @@ export interface Project {
   featured?: boolean
 }
 
-/**
- * Représente un produit numérique proposé sur la Marketplace CombiStore (propulsé par Chariow).
- * Volontairement léger : la présentation détaillée et l'achat vivent sur la page Chariow.
- */
-export interface MarketplaceProduct {
-  /** Identifiant unique (ex: ID Sanity) */
-  _id: string;
-  /** Titre commercial du produit */
-  title: string;
-  /** Identifiant URL stable (slug) */
-  slug: string;
-  /** Courte description pour les cartes et listes (max 160 caractères) */
-  shortDescription: string;
-  /** Description détaillée optionnelle */
-  description?: string;
-  /** 3 à 5 points forts courts affichés dans la QuickView */
-  highlights?: string[];
-  /** URL de l'image de couverture */
-  image?: string;
-  /** Tags ou mots-clés associés */
-  tags?: string[];
-  /** Prix du produit */
-  price: number;
-  /** Devise du prix (ex: 'XAF', 'EUR', 'USD') */
-  currency: string;
-  /** Lien public vers la page produit Chariow (source unique de vérité pour l'achat) */
-  chariowUrl: string;
-  /** Lien direct vers le checkout de paiement Chariow optionnel */
-  chariowCheckoutUrl?: string;
-  /** Lien d'aperçu gratuit optionnel (ex: preview Chariow) */
-  previewUrl?: string;
-  /** Langue du contenu ('fr' | 'en') */
-  language?: string;
-  /** Nombre de fichiers livrés */
-  fileCount?: number;
-  /** Indique si le produit est publié */
-  isPublished: boolean;
-  /** Indique si le produit est mis en avant ("À la Une") */
-  featured: boolean;
-  /** Badge promotionnel éventuel (ex: 'Nouveau', 'Populaire') */
-  badge?: string;
-  /** Ordre d'affichage */
-  sortOrder?: number;
-  /** Date de création (ISO string) */
-  createdAt?: string;
-  /** Date de dernière modification (ISO string) */
-  updatedAt?: string;
+export interface Product {
+  _id: string
+  title: string
+  slug: { current: string }
+  shortDescription: string
+  price: string
+  chariowLink: string
+  category: string
+  coverImageUrl?: string
+  galleryUrls?: string[]
+  features?: string[]
 }
 
 export interface Idea {
@@ -200,6 +164,56 @@ export const MOCK_POSTS: Post[] = [
   },
 ]
 
+export const MOCK_PRODUCTS: Product[] = [
+  {
+    _id: 'prod-1',
+    title: 'Template Excel & Note de Bilan de Puissance HTA/BT',
+    slug: { current: 'template-excel-bilan-de-puissance' },
+    shortDescription: 'Outil de calcul automatisé du bilan de puissance, facteurs de simultanéité et dimensionnement de transformateur.',
+    price: '5 000 FCFA',
+    chariowLink: 'https://chariow.com/p/bilan-puissance-excel',
+    category: 'template',
+    coverImageUrl: '/img/image_4.png',
+    galleryUrls: ['/img/image_4.png', '/img/image_5.jpg'],
+    features: [
+      'Calculs automatiques normalisés NFC 15-100',
+      'Matrice des facteurs de foisonnement',
+      'Format de présentation prêt à imprimer pour client',
+    ],
+  },
+  {
+    _id: 'prod-2',
+    title: 'Guide Pratique : Schémas & Raccordements Domotiques',
+    slug: { current: 'guide-pratique-schemas-domotiques' },
+    shortDescription: 'Ebook complet avec schémas filaires et programmation des modules de mesure et d\'automatisation.',
+    price: '7 500 FCFA',
+    chariowLink: 'https://chariow.com/p/guide-schemas-domotiques',
+    category: 'ebook',
+    coverImageUrl: '/img/image_8.png',
+    galleryUrls: ['/img/image_8.png', '/img/image_7.png'],
+    features: [
+      'Plus de 30 schémas d\'installation commentés',
+      'Exemples de code ESP32 & Home Assistant',
+      'Checklist de sécurité réseau électrique',
+    ],
+  },
+  {
+    _id: 'prod-3',
+    title: 'Pack de Symboles CAD Electrical & Unifilaires',
+    slug: { current: 'pack-symboles-cad-electrical' },
+    shortDescription: 'Bibliothèque complète de bloc DWG/DXF pour schémas unifilaires d\'armoires et TGBT.',
+    price: '10 000 FCFA',
+    chariowLink: 'https://chariow.com/p/pack-cad-electrical',
+    category: 'schema',
+    coverImageUrl: '/img/image_2.jpg',
+    galleryUrls: ['/img/image_2.jpg', '/img/image_3.jpg'],
+    features: [
+      'Conforme aux normes CEI / NFC',
+      'Format vectoriel DWG, DXF & PNG',
+      'Mise à jour gratuite à vie',
+    ],
+  },
+]
 
 export const MOCK_IDEAS: Idea[] = [
   {
@@ -326,79 +340,27 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   return MOCK_POSTS.find((p) => p.slug.current === slug) || MOCK_POSTS[0]
 }
 
-interface RawMarketplaceCategory {
-  _id?: unknown
-  name?: unknown
-  title?: unknown
-  description?: unknown
-  icon?: unknown
-  color?: unknown
-  sortOrder?: unknown
-  isActive?: unknown
-}
-
-interface RawMarketplaceProduct {
-  _id?: unknown
-  title?: unknown
-  slug?: unknown
-  shortDescription?: unknown
-  descriptionText?: unknown
-  highlights?: unknown
-  imageUrl?: unknown
-  image?: unknown
-  tags?: unknown
-  category?: unknown
-  categoryTitle?: unknown
-  categoryName?: unknown
-  categoryId?: unknown
-  categoryIcon?: unknown
-  categoryColor?: unknown
-  price?: unknown
-  currency?: unknown
-  chariowUrl?: unknown
-  chariowCheckoutUrl?: unknown
-  previewUrl?: unknown
-  language?: unknown
-  fileCount?: unknown
-  isPublished?: unknown
-  featured?: unknown
-  badge?: unknown
-  sortOrder?: unknown
-  createdAt?: unknown
-  updatedAt?: unknown
-  _createdAt?: unknown
-  _updatedAt?: unknown
-}
-
-function normalizeString(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
-}
-
-function normalizeStringArray(value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined
-  const cleaned = value
-    .filter((item): item is string => typeof item === 'string')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0)
-  return cleaned.length > 0 ? cleaned : undefined
-}
-
-function normalizeNumber(value: unknown): number | undefined {
-  const parsed = typeof value === 'number' ? value : Number(value)
-  return Number.isFinite(parsed) ? parsed : undefined
-}
-
-function normalizeSlugValue(value: unknown): string | undefined {
-  if (typeof value === 'string') return normalizeString(value)
-  if (value && typeof value === 'object' && 'current' in value) {
-    return normalizeString((value as { current?: unknown }).current)
+export async function getProducts(): Promise<Product[]> {
+  if (!hasValidSanityConfig()) return MOCK_PRODUCTS
+  try {
+    const data = await client.fetch(`*[_type == "product"]{
+      _id,
+      title,
+      slug,
+      shortDescription,
+      price,
+      chariowLink,
+      category,
+      "coverImageUrl": coverImage.asset->url,
+      "galleryUrls": gallery[].asset->url,
+      features
+    }`)
+    if (data && data.length > 0) return data
+  } catch (err) {
+    console.warn('Using mock products fallback:', err)
   }
-  return undefined
+  return MOCK_PRODUCTS
 }
-
-
 
 export async function getIdeas(): Promise<Idea[]> {
   if (!hasValidSanityConfig()) return MOCK_IDEAS
