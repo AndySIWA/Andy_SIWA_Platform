@@ -97,7 +97,7 @@ export default async function PostDetailPage({ params }: { params: Promise<{ slu
         {/* Full-Width Gallery Carousel */}
         {(() => {
           const validGallery = post.galleryUrls?.filter((url): url is string => !!url) ?? []
-          const images = validGallery.length > 0 ? validGallery : post.mainImageUrl ? [post.mainImageUrl] : []
+          const images = validGallery.length > 0 ? validGallery : []
           return images.length > 0 ? (
             <ImageCarousel
               images={images}
