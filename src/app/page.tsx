@@ -11,11 +11,11 @@ import {
   ShoppingBag,
   BookOpen,
   Lightbulb,
-  ExternalLink,
   ChevronRight,
   Code,
 } from 'lucide-react'
-import { getProjects, getPosts, getProducts, getIdeas } from '@/sanity/lib/data'
+import { getProjects, getPosts, getMarketplaceProducts, getIdeas } from '@/sanity/lib/data'
+import { formatMarketplacePrice, getMarketplaceCheckoutUrl } from '@/lib/marketplace'
 import AvatarFrame from '@/components/AvatarFrame'
 
 export const revalidate = 60 // Revalidate every 60 seconds
@@ -24,7 +24,7 @@ export default async function HomePage() {
   const [projects, posts, products, ideas] = await Promise.all([
     getProjects(),
     getPosts(),
-    getProducts(),
+    getMarketplaceProducts(),
     getIdeas(),
   ])
 
@@ -234,24 +234,43 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-            {topProducts.map((prod) => (
-              <div key={prod._id} className="p-5 rounded-xl bg-dark-900/90 border border-white/10 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase text-cyan">{prod.category}</span>
-                  <span className="font-display font-bold text-emerald-400 text-sm">{prod.price}</span>
+            {topProducts.map((prod) => {
+              const checkoutUrl = getMarketplaceCheckoutUrl(prod)
+              return (
+                <div key={prod._id} className="p-5 rounded-xl bg-dark-900/90 border border-white/10 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-mono uppercase text-cyan">{prod.category}</span>
+                    <span className="font-display font-bold text-emerald-400 text-sm">
+                      {formatMarketplacePrice(prod.price, prod.currency)}
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-white text-base">
+                    <Link href={`/marketplace/${prod.slug.current}`} className="hover:text-cyan transition-colors">
+                      {prod.title}
+                    </Link>
+                  </h4>
+                  <p className="text-xs text-gray-400 line-clamp-2">{prod.shortDescription}</p>
+                  <div className="space-y-2">
+                    {checkoutUrl && (
+                      <a
+                        href={checkoutUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cyber-button-secondary w-full text-center text-xs block py-2"
+                      >
+                        Acheter via Chariow
+                      </a>
+                    )}
+                    <Link
+                      href={`/marketplace/${prod.slug.current}`}
+                      className="flex items-center justify-center gap-1 text-[11px] font-semibold text-cyan hover:text-white transition-colors"
+                    >
+                      Voir la fiche <ChevronRight className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
-                <h4 className="font-bold text-white text-base">{prod.title}</h4>
-                <p className="text-xs text-gray-400 line-clamp-2">{prod.shortDescription}</p>
-                <a
-                  href={prod.chariowLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cyber-button-secondary w-full text-center text-xs block py-2"
-                >
-                  Acheter via Chariow
-                </a>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       </section>

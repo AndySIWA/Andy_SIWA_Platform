@@ -9,6 +9,7 @@ import { LinkedinIcon } from './LinkedinIcon'
 interface ShareButtonsProps {
   title: string
   url: string
+  label?: string
 }
 
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement>>
@@ -35,7 +36,11 @@ const itemVariants = {
 const itemClass =
   'group mx-2 flex items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60'
 
-export default function ShareButtons({ title, url }: ShareButtonsProps) {
+export default function ShareButtons({
+  title,
+  url,
+  label = 'Partager cet article',
+}: ShareButtonsProps) {
   const [open, setOpen] = useState(false)
   const [placement, setPlacement] = useState<'bottom' | 'top'>('bottom')
   const [maxPanelHeight, setMaxPanelHeight] = useState<number>()
@@ -197,7 +202,7 @@ export default function ShareButtons({ title, url }: ShareButtonsProps) {
       >
         <span className="inline-flex items-center gap-2">
           <Share2 className="h-4 w-4 transition-transform duration-300 group-hover:rotate-6" />
-          <span>Partager cet article</span>
+          <span>{label}</span>
         </span>
         <ChevronDown
           className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}

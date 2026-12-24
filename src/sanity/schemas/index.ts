@@ -1,8 +1,15 @@
 import post from './post'
 import project from './project'
-import product from './product'
+import marketplaceProduct from './marketplaceProduct'
 import idea from './idea'
 import profile from './profile'
 import category from './category'
 
-export const schemaTypes = [post, project, product, idea, profile, category]
+export const schemaTypes = [
+  post,
+  project,
+  marketplaceProduct,
+  idea,
+  profile,
+  category,
+]
